@@ -155,7 +155,7 @@ export async function allow(req: Request, bucket: string, max = 5) {
       $inc: { total: 1 },
       $setOnInsert: { expires: new Date(Date.now() + 1200000) },
     },
-    { upsert: true, new: true },
+    { upsert: true, returnDocument: "after" },
   );
   return !!row && row.total <= max;
 }
