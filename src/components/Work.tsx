@@ -48,7 +48,7 @@ export function Cover({ data: d }: { data: Entry }) {
       ) : d.slug === "one-minute" ? (
         <>
           <div className="absolute left-[6%] top-[24%] font-bold text-[4cqw]">
-            GUESS THE SONG<p className="font-display text-[17cqw]">01:00</p>
+            GUESS THE SONG<p className="font-display text-[15cqw]">01:00</p>
             <div className="flex items-center gap-[.6cqw]">
               {Array.from({ length: 23 }, (_, i) => (
                 <i
@@ -61,7 +61,7 @@ export function Cover({ data: d }: { data: Entry }) {
               ))}
             </div>
           </div>
-          <Art className="absolute w-[58%] -right-2 top-[15%]" name="vinyl" />
+          <Art className="absolute w-[53%] -right-3 top-[15%]" name="vinyl" />
         </>
       ) : (
         <div
