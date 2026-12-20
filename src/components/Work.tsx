@@ -94,7 +94,7 @@ export function Works({ list }: { list: Entry[] }) {
       {list.map((d, i) => (
         <motion.article
           key={d.slug}
-          initial={{ opacity: 0.55, y: 24 }}
+          initial={{ opacity: 1, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           whileHover={{ y: -10, rotate: -1 }}

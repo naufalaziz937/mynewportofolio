@@ -194,6 +194,7 @@
   color: var(--color-yellow);
 }
 .bye {
+  position: absolute;
   width: 31%;
   right: 2%;
   top: 0;

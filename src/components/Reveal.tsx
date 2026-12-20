@@ -18,7 +18,7 @@ export function Reveal({
     <section id={id} className="band">
       <motion.div
         className="wrap relative"
-        initial={{ opacity: 0.85, y: 12 }}
+        initial={{ opacity: 1, y: 12 }}
         whileInView={{ opacity: 1, y: 0 }}
         onViewportEnter={() => discover(items, id)}
         viewport={{ once: true, amount: "some" }}

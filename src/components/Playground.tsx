@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Art } from "./Art";
 import { art, type Entry } from "@/lib/content";
@@ -44,8 +44,9 @@ export default function Playground({
   const reduce = useReducedMotion();
   const max = settings?.limit ?? 32;
   const current = pieces.find((p) => p.id === selected);
-  const clamp = (x: number, r: number) => Math.max(r, Math.min(100 - r, x));
-  function constrain(p: Piece) {
+
+  const constrain = useCallback((p: Piece) => {
+    const clamp = (x: number, r: number) => Math.max(r, Math.min(100 - r, x));
     const el = board.current;
     if (!el) return p;
     const width = Math.min(
@@ -57,7 +58,7 @@ export default function Playground({
       x: clamp(p.x, (width * 50) / el.clientWidth),
       y: clamp(p.y, (width * 50) / el.clientHeight),
     };
-  }
+  }, []);
   useEffect(() => {
     const observer = new ResizeObserver(() => {
       resize(board.current?.clientHeight || 340);
@@ -65,7 +66,7 @@ export default function Playground({
     });
     if (board.current) observer.observe(board.current);
     return () => observer.disconnect();
-  }, []);
+  }, [constrain]);
   function edit(id: number, patch: Partial<Piece>) {
     set((old) =>
       old.map((p) => (p.id === id ? constrain({ ...p, ...patch }) : p)),
@@ -158,8 +159,7 @@ export default function Playground({
                 left: p.x + "%",
                 top: p.y + "%",
                 width: "min(" + p.size + "%, " + height * 0.48 + "px)",
-                translateX: "-50%",
-                translateY: "-50%",
+                translate: "-50% -50%",
               }}
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -175,6 +175,7 @@ export default function Playground({
               dragElastic={0.05}
               dragMomentum={false}
               dragSnapToOrigin
+              dragTransition={{ bounceDamping: 40, bounceStiffness: 650 }}
               onDragStart={() => {
                 dragging.current = true;
                 select(p.id);

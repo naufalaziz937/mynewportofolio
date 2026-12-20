@@ -1,5 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { Art } from "./Art";
@@ -44,13 +45,15 @@ export function discover(entries: Entry[], location: string) {
       toast(item.title + " unlocked!", {
         description: item.summary,
         icon: <Art name={item.image || item.icon || "heart"} className="w-8" />,
-        action: { label: "Album", onClick: () => locationAssign() },
+        action: (
+          <Link href="/collection" className="underline">
+            Album
+          </Link>
+        ),
       });
   }
 }
-function locationAssign() {
-  window.location.assign("/collection");
-}
+
 export function Album({ entries }: { entries: Entry[] }) {
   const ids = parse(useSyncExternalStore(watch, read, () => "[]"));
   const count = entries.filter((s) =>
