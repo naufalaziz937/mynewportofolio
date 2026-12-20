@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { toast, Toaster } from "sonner";
+import { toast } from "sonner";
 import { format } from "date-fns";
 import { groups, single, type Entry, type Kind } from "@/lib/content";
 import { Art } from "@/components/Art";
@@ -137,7 +137,6 @@ export default function Studio() {
             : [];
   return (
     <div className="studio min-h-screen lg:grid lg:grid-cols-[248px_1fr]">
-      <Toaster richColors />
       <aside className="bg-blue text-white p-5 lg:sticky lg:top-0 lg:h-screen overflow-auto">
         <Link href="/" className="font-display text-3xl">
           NZWN Studio

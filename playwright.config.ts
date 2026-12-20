@@ -1,4 +1,6 @@
+import { randomBytes } from "node:crypto";
 import { defineConfig } from "@playwright/test";
+process.env.NZWN_TEST_KEY ??= randomBytes(32).toString("hex");
 export default defineConfig({
   testDir: "tests",
   testMatch: "**/*.spec.ts",

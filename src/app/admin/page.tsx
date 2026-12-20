@@ -9,7 +9,7 @@ export const metadata = {
 export default async function Admin() {
   if (!(await admin()))
     return (
-      <main className="grid place-items-center min-h-screen bg-blue">
+      <main className="grid place-items-center min-h-screen bg-blue p-4">
         <div className="paper bg-paper p-9 max-w-md">
           <h1 className="text-5xl">NZWN Studio</h1>
           <p className="my-6">Private workspace for portfolio edits.</p>
