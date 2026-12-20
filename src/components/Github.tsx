@@ -1,3 +1,5 @@
+"use client";
+import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import type { Entry } from "@/lib/content";
 type Repo = {
@@ -14,59 +16,29 @@ type Event = {
   public: boolean;
 };
 type Day = { date: string; contributionCount: number };
-async function activity(user: string) {
-  const token = process.env.GITHUB_TOKEN;
-  const headers: Record<string, string> = {
-    Accept: "application/vnd.github+json",
-  };
-  if (token) headers.Authorization = "Bearer " + token;
-  const get = async (path: string) => {
-    const r = await fetch("https://api.github.com/users/" + user + "/" + path, {
-      headers,
-      next: { revalidate: 3600 },
-      signal: AbortSignal.timeout(3500),
-    });
-    return r.ok ? r.json() : [];
-  };
-  const [repos, events]: [Repo[], Event[]] = await Promise.all([
-    get("repos?sort=pushed&per_page=12"),
-    get("events/public?per_page=60"),
-  ]);
-  let days: Day[] = [];
-  if (token) {
-    const res = await fetch("https://api.github.com/graphql", {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        query:
-          "query($login:String!){user(login:$login){contributionsCollection{contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}",
-        variables: { login: user },
-      }),
-      next: { revalidate: 3600 },
-      signal: AbortSignal.timeout(3500),
-    }).catch(() => null);
-    if (res?.ok)
-      days =
-        (
-          await res.json()
-        ).data?.user?.contributionsCollection.contributionCalendar.weeks
-          .flatMap((w: { contributionDays: Day[] }) => w.contributionDays)
-          .slice(-112) || [];
-  }
-  return {
-    repos: repos.filter((r) => !r.archived && !r.private),
-    events: events.filter((e) => e.public),
-    days,
-  };
-}
-export default async function Github({ config }: { config?: Entry }) {
-  const user =
-    config?.username || process.env.GITHUB_USERNAME || "naufalaziz937";
-  if (config?.githubEnabled === false || !/^[a-z0-9-]+$/i.test(user))
-    return null;
-  const data = await activity(user).catch(() => null);
+
+export default function Github({ config }: { config?: Entry }) {
+  const [data, load] = useState<{
+    user: string;
+    repos: Repo[];
+    events: Event[];
+    days: Day[];
+  } | null>();
+  useEffect(() => {
+    if (config?.githubEnabled === false) return;
+    const controller = new AbortController();
+    fetch("/api/github", { signal: controller.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then(load)
+      .catch(() => {
+        if (!controller.signal.aborted) load(null);
+      });
+    return () => controller.abort();
+  }, [config?.githubEnabled]);
+  if (config?.githubEnabled === false) return null;
+  const user = data?.user || config?.username || "naufalaziz937";
   return (
-    <aside className="paper bg-paper p-6">
+    <aside className="paper bg-paper p-6 min-h-72">
       <h3>
         <a href={"https://github.com/" + user}>GitHub / {user} ↗</a>
       </h3>
@@ -100,7 +72,11 @@ export default async function Github({ config }: { config?: Entry }) {
           ))}
         </ul>
       ) : (
-        <p className="mt-5">Public activity unavailable.</p>
+        <p className="mt-5">
+          {data === undefined
+            ? "Loading activity…"
+            : "Public activity unavailable."}
+        </p>
       )}
       {data?.events.slice(0, 2).map((e, i) => (
         <p className="text-sm mt-2" key={i}>

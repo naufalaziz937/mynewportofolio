@@ -22,6 +22,9 @@ test("the isolated editor publishes a skill to the live homepage", async ({
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByText("Add missing starter content").click();
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("Initialize missing entries", { exact: false }),
+  ).toBeVisible();
   await page.screenshot({ path: info.outputPath("dashboard.png") });
   await page.getByRole("button", { name: "Skills", exact: true }).click();
   await page.getByText("Add entry").click();
