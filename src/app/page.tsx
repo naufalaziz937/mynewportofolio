@@ -13,6 +13,23 @@ import Message from "@/components/Message";
 import "./home.css";
 const Playground = loadable(() => import("@/components/Playground"));
 export const dynamic = "force-dynamic";
+export async function generateMetadata() {
+  const seo = (await siteContent()).find((d) => d.kind === "seo");
+  const title = seo?.title || "NZWN — The Creative Playground";
+  const description =
+    seo?.summary ||
+    "Creative development, digital experiments and motion design by NZWN in Indonesia.";
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: "/" },
+    openGraph: {
+      title,
+      description,
+      images: [seo?.image || "/opengraph-image"],
+    },
+  };
+}
 export default async function Home() {
   const rows = await siteContent();
   const list = (k: Kind) => rows.filter((d) => d.kind === k);
@@ -241,6 +258,17 @@ export default async function Home() {
   }
   return (
     <main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Person",
+            name: profile?.title || "NZWN",
+            sameAs: list("social").map((s) => s.link),
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
       {links.map((s) =>
         s.slug === "home" ? (
           <section id="home" key={s.slug}>
