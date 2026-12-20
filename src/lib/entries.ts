@@ -133,7 +133,8 @@ export const siteContent = cache(async () => {
   if (!process.env.MONGODB_URI) return defaults();
   await connect();
   const live = await published();
-  return live.length || (await Content.exists({ kind: "section" }))
+  return live.some((row) => row.kind === "section") ||
+    (await Content.exists({ kind: "section", live: { $exists: true } }))
     ? live
     : [...defaults(), ...live].filter(
         (v, i, a) =>
